@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -90,6 +91,17 @@ class EmbeddedPdfLinkTests(unittest.TestCase):
             "LinkedIn",
             [button.label for button in app_test.get("link_button")],
         )
+
+    def test_configured_api_key_is_not_rendered_in_browser_input(self) -> None:
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        sentinel = "non-secret-test-value"
+        with patch.dict(os.environ, {"GEMINI_API_KEY": sentinel}):
+            app_test = AppTest.from_file(str(app_path), default_timeout=20)
+            app_test.run(timeout=20)
+
+        self.assertFalse(app_test.exception)
+        self.assertFalse(app_test.text_input)
+        self.assertNotIn(sentinel, repr(app_test))
 
 
 if __name__ == "__main__":

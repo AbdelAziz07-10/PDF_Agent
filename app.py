@@ -84,12 +84,16 @@ st.write("Upload a PDF resume to extract structured candidate information.")
 with st.sidebar:
     st.header("Input")
     uploaded_pdf = st.file_uploader("Choose a PDF", type=["pdf"])
-    api_key = st.text_input(
-        "Gemini API key",
-        value=_configured_api_key(),
-        type="password",
-        help="Alternatively, set GEMINI_API_KEY in the app environment.",
-    )
+    configured_api_key = _configured_api_key()
+    if configured_api_key:
+        api_key = configured_api_key
+        st.success("Gemini API key is configured.")
+    else:
+        api_key = st.text_input(
+            "Gemini API key",
+            type="password",
+            help="Set GEMINI_API_KEY in the app environment or Streamlit secrets.",
+        )
 
 if st.button("Extract metadata", type="primary", disabled=uploaded_pdf is None):
     if not api_key:
